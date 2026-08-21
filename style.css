@@ -1,0 +1,210 @@
+:root {
+  color-scheme: light;
+  --yellow: #ebb20c;
+  --ink: #1c1a16;
+  --grey: #6a6862;
+  --grey-soft: #a4a199;
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --card-line: rgba(20,18,14,0.12);
+  --card-grey: #8b887f;
+  --card-ink: #1c1a16;
+  --bg: #f2f0ea;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: var(--bg); color: #16140f; -webkit-font-smoothing: antialiased; }
+
+.hero-track { position: relative; height: 320vh; background: var(--bg); }
+.hero-stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  width: 100%; overflow: hidden;
+}
+
+/* full-bleed field */
+#card { position: absolute; inset: 0; z-index: 1; }
+#field { display: block; width: 100%; height: 100%; }
+
+/* scrim: keep the field clear up top, fade it up under the bottom text block */
+.hero-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(0deg,
+    rgba(242,240,234,0.96) 0%,
+    rgba(242,240,234,0.9) 14%,
+    rgba(242,240,234,0.45) 26%,
+    rgba(242,240,234,0) 40%);
+}
+
+/* ---- bottom block: title | body, HUD beneath ------------------------------ */
+.hero-bottom {
+  position: absolute; z-index: 3; left: 0; right: 0; bottom: 0;
+  padding: 0 clamp(20px, 5vw, 90px) clamp(20px, 3.4vh, 40px);
+}
+.foot-cols {
+  display: grid;
+  grid-template-columns: minmax(280px, 44%) 1fr;
+  gap: clamp(24px, 4vw, 72px);
+  align-items: start;
+}
+.foot-title { align-self: start; }
+.eyebrow { font: 500 clamp(10px,0.9vw,12px)/1 var(--mono); letter-spacing: 0.16em; color: var(--grey); margin-bottom: 16px; }
+/* MAIN — dynamic: STORYTELLING, one line per scene, crossfading as we scroll */
+.headline {
+  position: relative;
+  min-height: 2.3em;
+  font: 700 clamp(30px, 4.4vw, 66px)/1.02 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.02em;
+}
+.hl {
+  position: absolute; left: 0; top: 0; right: 0; margin: 0;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 0.28s ease, transform 0.28s ease;   /* OUTGOING: fade out fast */
+}
+.hl.on {
+  opacity: 1; transform: none;
+  transition: opacity 0.5s ease 0.26s, transform 0.5s ease 0.26s;  /* INCOMING: delayed → no double-line overlap */
+}
+.accent { color: var(--yellow); }
+/* SECONDARY — the thesis line, always present; makes its ONE change (every → one)
+   at the Scene-4 reveal, in the context of the sentence. Smaller than MAIN. */
+.secondary {
+  margin: 0 0 1.55em; opacity: 0.9;
+  font: 600 clamp(16px, 1.5vw, 22px)/1.25 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.01em; color: var(--ink, #16150f);
+}
+.secondary .m-txt { display: inline-block; transition: opacity 0.16s linear; }
+
+.foot-body { align-self: start; max-width: 520px; padding-top: 28px; } /* 28px ≈ eyebrow height: secondary aligns with the MAIN headline top */
+.subhead { font: 500 clamp(14px,1.15vw,17px)/1.55 "Helvetica Neue", Arial, sans-serif; opacity: 0.9; margin-bottom: 22px; }
+.subhead strong { font-weight: 700; }
+.cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #0e0d0b; color: #f4f1ea; border: none; border-radius: 999px;
+  padding: 13px 22px; font: 500 14px/1 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer; transition: transform 0.2s ease, background 0.2s ease;
+}
+.cta:hover { background: #1c1a16; transform: translateY(-1px); }
+.cta .arrow { color: var(--yellow); font-size: 15px; }
+
+/* scroll cue — top-right, out of the way of the bottom block */
+.scroll-cue {
+  position: absolute; z-index: 3; right: clamp(20px, 5vw, 90px); top: clamp(20px, 4vh, 40px);
+  font: 600 10px/1 var(--mono); letter-spacing: 0.16em; color: var(--yellow);
+  transition: opacity 0.4s ease; pointer-events: none; white-space: nowrap;
+}
+.scroll-cue span { display: inline-block; animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+
+.after { min-height: 100vh; display: block; padding: 10vh 5vw 12vh; box-sizing: border-box; }
+.sol-wrap { max-width: 1200px; margin: 0 auto; }
+.sol-lead { font: 500 clamp(15px,1.6vw,20px)/1.4 "Helvetica Neue", Arial, sans-serif; color: var(--grey); margin: 0 0 40px; }
+.sol-grid { column-count: 3; column-gap: 28px; }
+.sol-card {
+  break-inside: avoid; -webkit-column-break-inside: avoid;
+  display: inline-block; width: 100%; box-sizing: border-box; margin: 0 0 28px;
+  padding: 24px 24px 18px; border: 1px solid var(--card-line); border-radius: 14px;
+  background: rgba(255,255,255,0.34);
+}
+.sol-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 9px; }
+.sol-name { font: 700 15px/1.1 var(--mono); letter-spacing: 0.04em; color: var(--yellow); }
+.sol-trait { font: 500 11px/1.1 var(--mono); letter-spacing: 0.10em; text-transform: uppercase; color: var(--grey-soft); }
+.sol-desc { font: 500 13px/1.5 "Helvetica Neue", Arial, sans-serif; color: var(--grey); margin: 0 0 15px; }
+.tac-list { list-style: none; margin: 0; padding: 0; }
+.tac { display: flex; align-items: center; gap: 11px; padding: 6.5px 0; cursor: default; }
+.dot { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid var(--grey-soft); background: transparent; transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease; }
+.tac-label { font: 500 13.5px/1.35 "Helvetica Neue", Arial, sans-serif; color: var(--ink, #16150f); opacity: 0.78; transition: color 0.18s ease, opacity 0.18s ease; }
+.tac:hover .dot { background: var(--yellow); border-color: var(--yellow); transform: scale(1.15); }
+.tac:hover .tac-label { color: var(--yellow); opacity: 1; }
+
+/* ---- responsive ----------------------------------------------------------- */
+@media (max-width: 980px) { .sol-grid { column-count: 2; } }
+@media (max-width: 620px) { .sol-grid { column-count: 1; } }
+@media (max-width: 860px) {
+  .foot-cols { grid-template-columns: 1fr; gap: 16px; }
+  .foot-body { max-width: none; }
+  .headline { font-size: clamp(30px, 7vw, 48px); }
+  .hero-stage::before { background: linear-gradient(0deg,
+    rgba(242,240,234,0.97) 0%, rgba(242,240,234,0.5) 34%, rgba(242,240,234,0) 52%); }
+}
+@media (max-width: 560px) {
+  .headline { font-size: clamp(28px, 8.5vw, 40px); }
+  .subhead { font-size: 14px; margin-bottom: 16px; }
+}
+@media (max-height: 560px) {
+  .headline { font-size: clamp(24px, 5.4vw, 38px); }
+  .subhead { margin-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .scroll-cue span { animation: none; } }
+
+/* ---- version toggle (V1 / V2 / V3) --------------------------------------- */
+#ver-toggle {
+  position: fixed; z-index: 50; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 2px; padding: 3px;
+  background: rgba(255,255,255,0.7); backdrop-filter: blur(8px);
+  border: 1px solid var(--card-line); border-radius: 999px;
+  font-family: var(--mono);
+}
+#ver-toggle button {
+  appearance: none; border: none; cursor: pointer;
+  background: transparent; color: var(--grey);
+  font: 600 11px/1 var(--mono); letter-spacing: 0.08em;
+  padding: 7px 14px; border-radius: 999px; transition: all 0.18s ease;
+}
+#ver-toggle button:hover { color: var(--ink); }
+#ver-toggle button.active { background: var(--ink); color: #f4f1ea; }
+
+/* ===== V4 — GRAIN full field (text sits on it), STRUCTURE lives on the RIGHT ==
+   A sophisticated warm gradient underlays the whole field; the grain sits over it
+   so the colour leaks through the transparency, and the translucent tactic
+   capsules let it leak through them too. Text is a LEFT column over the grain. */
+/* CALM smooth gradient base (the palette). The canvas grain only DITHERS its
+   fringes into tokens — one layer smooth, one layer dithered. */
+body.v4 .hero-track,
+body.v4 .hero-stage {
+  background:
+    radial-gradient(60% 70% at 10% 14%, rgba(0,10,255,0.12) 0%, rgba(0,10,255,0) 46%),
+    radial-gradient(72% 78% at 90% 26%, rgba(245,232,0,0.34) 0%, rgba(245,232,0,0) 60%),
+    radial-gradient(74% 80% at 80% 90%, rgba(245,198,4,0.30) 0%, rgba(245,198,4,0) 62%),
+    radial-gradient(60% 70% at 40% 62%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 66%),
+    #f4f2ee;
+}
+/* canvas stays FULL-BLEED so the grain covers everything; its transparent areas
+   (clearRect) reveal the gradient beneath, and the semi-transparent grain lets
+   the colour leak through — no blend mode needed, the yellow stays true. */
+/* keep a soft LEFT scrim so the stacked text stays crisp over the grain */
+body.v4 .hero-stage::before {
+  background: linear-gradient(90deg,
+    rgba(242,239,239,0.86) 0%, rgba(242,239,239,0.52) 26%, rgba(242,239,239,0) 46%);
+}
+/* LEFT text column, vertically centred over the field */
+body.v4 .hero-bottom {
+  top: 0; bottom: 0; right: auto; left: 0; width: min(46%, 560px);
+  display: flex; align-items: center;
+  padding: clamp(24px, 5vh, 64px) clamp(24px, 3.2vw, 64px);
+}
+body.v4 .foot-cols { display: block; }                          /* one vertical stack: eyebrow → main → secondary → body → button */
+body.v4 .foot-title, body.v4 .foot-body { align-self: auto; max-width: none; padding: 0; }
+body.v4 .foot-body { padding-top: 20px; }
+body.v4 .headline { font-size: clamp(28px, 3.1vw, 50px); min-height: 2.1em; }
+body.v4 .secondary { margin: 14px 0 0; }
+body.v4 .subhead { margin-top: 18px; max-width: 42ch; }
+body.v4 .cta { margin-top: 24px; }
+.v4-more { display: none; }
+body.v4 .v4-more { display: inline; }
+
+@media (max-width: 860px) {
+  body.v4 .hero-bottom { position: absolute; top: auto; bottom: 0; width: 100%; align-items: flex-start; }
+  body.v4 .hero-stage::before { background: linear-gradient(0deg,
+    rgba(242,239,239,0.94) 0%, rgba(242,239,239,0.5) 32%, rgba(242,239,239,0) 52%); }
+}
+
+/* ===== V5 — clean: no grain, near-white base (canvas paints the soft yellow wash) */
+body.v5 .hero-track,
+body.v5 .hero-stage { background: #ffffff; }
+body.v5 .hero-stage::before {
+  background: linear-gradient(90deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.55) 26%, rgba(255,255,255,0) 46%);
+}
+@media (max-width: 860px) {
+  body.v5 .hero-stage::before { background: linear-gradient(0deg,
+    rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.5) 32%, rgba(255,255,255,0) 52%); }
+}
